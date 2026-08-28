@@ -1,10 +1,10 @@
-# Reader App — Milestone 2 (TXT + EPUB)
+# Reader App — Milestone 3 (TXT + EPUB, reader settings)
 
 A hobby Android e-reader combining ReadEra's clean UX with Moon+ Reader's
 customization depth. This milestone implements the full pipeline —
 **scan → list → open → render → save progress** — for `.txt` and `.epub`
-files, so the architecture is proven before tackling reader settings,
-pagination, and PDF.
+files, with a font/size/spacing/theme picker, before tackling pagination
+and PDF.
 
 ## What's here
 
@@ -20,11 +20,18 @@ pagination, and PDF.
   register it in `MainActivity`'s `parsers` list, and nothing else needs to
   change.
 - **data/repository** — `LibraryRepository` (folder scanning via Storage
-  Access Framework) and `ProgressRepository`
-- **domain/model** — `ParsedBook`/`Chapter`, the format-agnostic shape every
-  parser converts into
+  Access Framework), `ProgressRepository`, and `SettingsRepository` (thin
+  SharedPreferences wrapper exposing reading settings as a
+  `StateFlow<ReadingSettings>`)
+- **domain/model** — `ParsedBook`/`Chapter` (format-agnostic parsed content)
+  and `ReadingSettings`/`ReaderTheme`/`FontFamilyOption` (reader preferences;
+  framework-agnostic on purpose — mapping to actual Compose `Color`/
+  `FontFamily` values lives in the ui layer)
 - **ui/library** — book list screen with a folder picker (SAF)
-- **ui/reader** — scrolling text reader with basic progress tracking
+- **ui/reader** — scrolling text reader with basic progress tracking, font/
+  size/spacing/theme applied live; **ui/reader/components/ReaderSettingsSheet**
+  is the bottom sheet (opened from the "Aa" button in the top bar) that edits
+  those settings
 - **MainActivity** — manual wiring (no DI framework yet — intentional,
   so the full flow is easy to trace while the project is small)
 
@@ -50,17 +57,16 @@ status instead of relying on a local machine.
 
 ## Next milestones (in suggested order)
 
-1. **Reader settings** — font size/family, theme (light/dark/sepia),
-   line spacing — surfaced via a bottom sheet from `ReaderScreen`
-2. **Pagination** — replace scroll-based progress with real page boundaries
+1. **Pagination** — replace scroll-based progress with real page boundaries
    (measuring actual text layout) so progress % is accurate and matches how
    Moon+/ReadEra report position; swap the scrolling reader for a swipeable
-   `HorizontalPager`
-3. **PDF support** — start with `PdfRenderer` for read-only viewing before
+   `HorizontalPager`. Reader settings (font/size/spacing) already exist and
+   will need to feed into the page-break measurement, not just display.
+2. **PDF support** — start with `PdfRenderer` for read-only viewing before
    attempting reflow
-4. **TTS** — Android's built-in `TextToSpeech` API, straightforward to wire
+3. **TTS** — Android's built-in `TextToSpeech` API, straightforward to wire
    into `ReaderViewModel`
-5. **Cloud sync** — Drive/Dropbox for reading progress across devices
+4. **Cloud sync** — Drive/Dropbox for reading progress across devices
 
 ## Known simplifications (by design, for this milestone)
 

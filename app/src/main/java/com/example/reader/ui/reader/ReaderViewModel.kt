@@ -7,7 +7,11 @@ import com.example.reader.data.local.entity.Book
 import com.example.reader.data.parser.BookParser
 import com.example.reader.data.repository.LibraryRepository
 import com.example.reader.data.repository.ProgressRepository
+import com.example.reader.data.repository.SettingsRepository
+import com.example.reader.domain.model.FontFamilyOption
 import com.example.reader.domain.model.ParsedBook
+import com.example.reader.domain.model.ReaderTheme
+import com.example.reader.domain.model.ReadingSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,11 +27,14 @@ data class ReaderUiState(
 class ReaderViewModel(
     private val libraryRepository: LibraryRepository,
     private val progressRepository: ProgressRepository,
-    private val parsers: List<BookParser>
+    private val parsers: List<BookParser>,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReaderUiState())
     val uiState: StateFlow<ReaderUiState> = _uiState.asStateFlow()
+
+    val readingSettings: StateFlow<ReadingSettings> = settingsRepository.settings
 
     fun loadBook(bookId: Long) {
         viewModelScope.launch {
@@ -55,4 +62,12 @@ class ReaderViewModel(
             progressRepository.saveProgress(bookId, characterOffset, percent)
         }
     }
+
+    fun setFontFamily(fontFamily: FontFamilyOption) = settingsRepository.setFontFamily(fontFamily)
+
+    fun setFontSize(fontSizeSp: Int) = settingsRepository.setFontSize(fontSizeSp)
+
+    fun setLineSpacing(multiplier: Float) = settingsRepository.setLineSpacing(multiplier)
+
+    fun setTheme(theme: ReaderTheme) = settingsRepository.setTheme(theme)
 }

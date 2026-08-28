@@ -12,6 +12,7 @@ import com.example.reader.data.parser.EpubParser
 import com.example.reader.data.parser.TxtParser
 import com.example.reader.data.repository.LibraryRepository
 import com.example.reader.data.repository.ProgressRepository
+import com.example.reader.data.repository.SettingsRepository
 import com.example.reader.ui.library.LibraryScreen
 import com.example.reader.ui.library.LibraryViewModel
 import com.example.reader.ui.reader.ReaderScreen
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
         val db = AppDatabase.getInstance(applicationContext)
         val libraryRepository = LibraryRepository(applicationContext, db.bookDao())
         val progressRepository = ProgressRepository(db.progressDao())
+        val settingsRepository = SettingsRepository(applicationContext)
         val parsers = listOf(TxtParser(applicationContext), EpubParser(applicationContext))
 
         setContent {
@@ -45,7 +47,7 @@ class MainActivity : ComponentActivity() {
                     )
                 } else {
                     val readerViewModel = remember {
-                        ReaderViewModel(libraryRepository, progressRepository, parsers)
+                        ReaderViewModel(libraryRepository, progressRepository, parsers, settingsRepository)
                     }
                     ReaderScreen(
                         viewModel = readerViewModel,
