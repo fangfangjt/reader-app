@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Bare bones Material3 "no action bar" base theme. The actual color
+        scheme lives in Compose (ui/theme/AppTheme.kt) — this XML theme only
+        needs to exist so the manifest has something real to point at before
+        Compose content is set, avoiding the flash of an unstyled window.
+    -->
+    <style name="Theme.Reader" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>
