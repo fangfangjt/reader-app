@@ -19,12 +19,11 @@ class LibraryRepository(
 
     /**
      * Scans a user-chosen folder (via Storage Access Framework) for supported
-     * files and inserts any not already in the library. Start simple: TXT only,
-     * matching the parser support in this milestone.
+     * files and inserts any not already in the library.
      */
     suspend fun scanFolder(folderUri: Uri) = withContext(Dispatchers.IO) {
         val folder = DocumentFile.fromTreeUri(context, folderUri) ?: return@withContext
-        val supportedExtensions = listOf("txt") // extend as parsers are added
+        val supportedExtensions = listOf("txt", "epub") // extend as parsers are added
 
         val found = folder.listFiles().filter { file ->
             val name = file.name ?: return@filter false

@@ -1,17 +1,24 @@
-# Reader App — Milestone 1 (TXT only)
+# Reader App — Milestone 2 (TXT + EPUB)
 
 A hobby Android e-reader combining ReadEra's clean UX with Moon+ Reader's
 customization depth. This milestone implements the full pipeline —
-**scan → list → open → render → save progress** — for `.txt` files only,
-so the architecture is proven before tackling EPUB/PDF complexity.
+**scan → list → open → render → save progress** — for `.txt` and `.epub`
+files, so the architecture is proven before tackling reader settings,
+pagination, and PDF.
 
 ## What's here
 
 - **data/local** — Room database (`Book`, `ReadingProgress` entities + DAOs)
-- **data/parser** — `BookParser` interface + `TxtParser` implementation.
-  This is the swap-point for future formats: add `EpubParser`, `PdfParser`,
-  etc. as new classes implementing `BookParser`, register them in
-  `MainActivity`'s `parsers` list, and nothing else needs to change.
+- **data/parser** — `BookParser` interface, `TxtParser`, and `EpubParser`.
+  `EpubParser` is a thin Android wrapper (reads the `content://` URI into
+  bytes) around `data/parser/epub/EpubDocumentParser`, which does the actual
+  zip + XML parsing (OCF `container.xml` → OPF manifest/spine → XHTML
+  chapters) with no third-party EPUB library and no Android dependencies —
+  that separation is what let it be unit-tested against synthetic EPUB
+  fixtures outside of a full Android build. `BookParser` is the swap-point
+  for future formats: add `PdfParser` etc. as a new class implementing it,
+  register it in `MainActivity`'s `parsers` list, and nothing else needs to
+  change.
 - **data/repository** — `LibraryRepository` (folder scanning via Storage
   Access Framework) and `ProgressRepository`
 - **domain/model** — `ParsedBook`/`Chapter`, the format-agnostic shape every
@@ -33,7 +40,8 @@ step needed first.
    (Android Studio installs these automatically; via command line use
    `sdkmanager "platforms;android-34" "build-tools;34.0.0"`).
 3. Run on a device/emulator (minSdk 26+). Tap **+** on the library screen,
-   pick a folder containing `.txt` files, and they'll appear in the list.
+   pick a folder containing `.txt`/`.epub` files, and they'll appear in the
+   list.
 
 A GitHub Actions workflow (`.github/workflows/android-build.yml`) builds
 the debug APK on every push, since Android SDK downloads aren't reachable
@@ -42,25 +50,28 @@ status instead of relying on a local machine.
 
 ## Next milestones (in suggested order)
 
-1. **EPUB support** — add `EpubParser`, parsing manually via zip + XML
-   (no third-party EPUB library); split chapters properly (TXT currently
-   treats the whole file as one chapter)
-2. **Reader settings** — font size/family, theme (light/dark/sepia),
+1. **Reader settings** — font size/family, theme (light/dark/sepia),
    line spacing — surfaced via a bottom sheet from `ReaderScreen`
-3. **Pagination** — replace scroll-based progress with real page boundaries
+2. **Pagination** — replace scroll-based progress with real page boundaries
    (measuring actual text layout) so progress % is accurate and matches how
    Moon+/ReadEra report position; swap the scrolling reader for a swipeable
    `HorizontalPager`
-4. **PDF support** — start with `PdfRenderer` for read-only viewing before
+3. **PDF support** — start with `PdfRenderer` for read-only viewing before
    attempting reflow
-5. **TTS** — Android's built-in `TextToSpeech` API, straightforward to wire
+4. **TTS** — Android's built-in `TextToSpeech` API, straightforward to wire
    into `ReaderViewModel`
-6. **Cloud sync** — Drive/Dropbox for reading progress across devices
+5. **Cloud sync** — Drive/Dropbox for reading progress across devices
 
 ## Known simplifications (by design, for this milestone)
 
 - Progress tracking uses scroll-position ratio, not real pagination
 - No DI framework — dependencies are constructed by hand in `MainActivity`
-- No cover image extraction yet (`Book.coverPath` is unused for TXT)
+- No cover image extraction yet (`Book.coverPath` is unused)
 - Single activity, no navigation library — screen switching is a simple
   `remember { mutableStateOf(...) }` in `MainActivity`
+- `EpubDocumentParser` buffers the whole EPUB into memory (simplest approach
+  for a `content://` stream, which isn't seekable) — fine for typical
+  novel-sized EPUBs, would need revisiting for huge illustrated ones
+- No EPUB cover, TOC (nav/ncx), or DRM handling yet — reading order comes
+  from the OPF spine only; chapter titles are best-effort (first `<h1-h3>`
+  in each chapter file, or `null`)

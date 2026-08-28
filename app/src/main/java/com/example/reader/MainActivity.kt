@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.reader.data.local.AppDatabase
+import com.example.reader.data.parser.EpubParser
 import com.example.reader.data.parser.TxtParser
 import com.example.reader.data.repository.LibraryRepository
 import com.example.reader.data.repository.ProgressRepository
@@ -29,7 +30,7 @@ class MainActivity : ComponentActivity() {
         val db = AppDatabase.getInstance(applicationContext)
         val libraryRepository = LibraryRepository(applicationContext, db.bookDao())
         val progressRepository = ProgressRepository(db.progressDao())
-        val parsers = listOf(TxtParser(applicationContext))
+        val parsers = listOf(TxtParser(applicationContext), EpubParser(applicationContext))
 
         setContent {
             ReaderAppTheme {
