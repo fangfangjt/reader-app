@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-        Bare bones Material3 "no action bar" base theme. The actual color
-        scheme lives in Compose (ui/theme/AppTheme.kt) — this XML theme only
-        needs to exist so the manifest has something real to point at before
-        Compose content is set, avoiding the flash of an unstyled window.
+        Bare bones "no action bar" base theme, parented on the plain Android
+        framework theme (not Theme.Material3.* / Theme.MaterialComponents.*,
+        which need the com.google.android.material:material AAR — a classic
+        Views resource library this 100%-Compose app never depends on; adding
+        it just for one placeholder theme would be a real dependency for a
+        style name). The actual color scheme lives in Compose
+        (ui/theme/AppTheme.kt, via isSystemInDarkTheme()) — this XML theme
+        only needs to exist so the manifest has something real to point at
+        before Compose content is set, avoiding a flash of an unstyled window.
     -->
-    <style name="Theme.Reader" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.Reader" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>
