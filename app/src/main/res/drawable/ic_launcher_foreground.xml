@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple open-book glyph as a placeholder launcher icon; swap for real art later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#E8E6F2"
+        android:pathData="M54,34 C48,28 36,25 26,25 L26,74 C36,74 48,77 54,83 C60,77 72,74 82,74 L82,25 C72,25 60,28 54,34 Z" />
+    <path
+        android:fillColor="#1B1B1F"
+        android:pathData="M54,34 L54,83 C48,77 36,74 26,74 L26,25 C36,25 48,28 54,34 Z"
+        android:fillAlpha="0.15" />
+</vector>

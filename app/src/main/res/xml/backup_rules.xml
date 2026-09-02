@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- No sensitive data yet (no accounts/tokens) — book files live outside app storage via SAF. -->
+</full-backup-content>
